@@ -21,3 +21,7 @@ The branch review identified and fixed these blocking issues:
 - Pipeline UI now supports pointer dragging and an exact-position alternative.
 - Timeline activities now support editing and deletion.
 - Dashboard and timeline follow-ups now support completion.
+
+## Ideas for later
+
+- Add native drag-and-drop interactions to the pipeline board.
