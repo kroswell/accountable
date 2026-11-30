@@ -14,6 +14,8 @@ Opening the API root at `http://127.0.0.1:8000` redirects to the frontend at `ht
 
 Documentation is organized with `docs/spec.md` as the product baseline and current-change documents in `docs/changes/<branch name>/`.
 
+The repository validation harness is available through `npm run check`, with `npm run check:quick` for the unit-only gate and `npm run format` for formatting fixes.
+
 ## Review findings
 
 The branch review identified and fixed these blocking issues:

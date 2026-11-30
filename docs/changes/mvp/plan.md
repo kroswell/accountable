@@ -75,31 +75,31 @@ The packaging is a good foundation for the CRM-to-Business-OS direction, but the
 
 ### API contract
 
-| Method and route | Request | Success response |
-|---|---|---|
-| `GET /api/health` | none | `{ "status": "ok" }` |
-| `GET /api/organizations` | `q`, `sort`, `direction` | organization rows with contact/deal counts |
-| `POST /api/organizations` | name, optional website, industry, notes | created organization |
-| `GET /api/organizations/{id}` | none | organization with linked contacts and deals |
-| `PUT /api/organizations/{id}` | organization fields | updated organization |
-| `DELETE /api/organizations/{id}` | none | `204`; linked-record delete is `409` with `{ "linked": { "contacts": [], "deals": [] } }` |
-| `GET /api/contacts` | `q`, `sort`, `direction`, `status` | contact rows with organization names |
-| `POST /api/contacts` | name, optional email/phone/job title/organization, required status | created contact |
-| `GET /api/contacts/{id}` | none | contact with organization, linked deals, and newest-first timeline |
-| `PUT /api/contacts/{id}` | contact fields | updated contact |
-| `DELETE /api/contacts/{id}` | none | `204`; response preview states cleared deal main-contact and activity links |
-| `GET /api/deals` | `q`, `sort`, `direction`, `stage` | deal rows with organization/main-contact names |
-| `POST /api/deals` | name, organization, optional main contact, stage, value, probability, close dates | created deal |
-| `GET /api/deals/{id}` | none | deal with organization/main contact and newest-first timeline |
-| `PUT /api/deals/{id}` | deal fields | updated deal without an unrequested stage/probability change |
-| `DELETE /api/deals/{id}` | none | `204`; blocked by none, with linked activity count in its preview |
-| `GET /api/activities` | optional `contact_id`, `deal_id` | matching activities newest first |
-| `POST /api/activities` | type, description, happened_at, optional follow-up date/done, optional contact/deal IDs | created activity |
-| `PUT /api/activities/{id}` | activity fields and optional contact/deal IDs | updated activity |
-| `DELETE /api/activities/{id}` | none | `204` |
-| `GET /api/pipeline` | none | six fixed stages, cards, card counts, column totals, board totals |
-| `POST /api/deals/{id}/move` | `{ "stage": "...", "position": 0 }` | moved deal, pipeline board, and resulting stage-change entry |
-| `GET /api/dashboard` | none | headline metrics, 12 monthly revenue rows, funnel, recent activity, and pending follow-ups |
+| Method and route                 | Request                                                                                 | Success response                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `GET /api/health`                | none                                                                                    | `{ "status": "ok" }`                                                                       |
+| `GET /api/organizations`         | `q`, `sort`, `direction`                                                                | organization rows with contact/deal counts                                                 |
+| `POST /api/organizations`        | name, optional website, industry, notes                                                 | created organization                                                                       |
+| `GET /api/organizations/{id}`    | none                                                                                    | organization with linked contacts and deals                                                |
+| `PUT /api/organizations/{id}`    | organization fields                                                                     | updated organization                                                                       |
+| `DELETE /api/organizations/{id}` | none                                                                                    | `204`; linked-record delete is `409` with `{ "linked": { "contacts": [], "deals": [] } }`  |
+| `GET /api/contacts`              | `q`, `sort`, `direction`, `status`                                                      | contact rows with organization names                                                       |
+| `POST /api/contacts`             | name, optional email/phone/job title/organization, required status                      | created contact                                                                            |
+| `GET /api/contacts/{id}`         | none                                                                                    | contact with organization, linked deals, and newest-first timeline                         |
+| `PUT /api/contacts/{id}`         | contact fields                                                                          | updated contact                                                                            |
+| `DELETE /api/contacts/{id}`      | none                                                                                    | `204`; response preview states cleared deal main-contact and activity links                |
+| `GET /api/deals`                 | `q`, `sort`, `direction`, `stage`                                                       | deal rows with organization/main-contact names                                             |
+| `POST /api/deals`                | name, organization, optional main contact, stage, value, probability, close dates       | created deal                                                                               |
+| `GET /api/deals/{id}`            | none                                                                                    | deal with organization/main contact and newest-first timeline                              |
+| `PUT /api/deals/{id}`            | deal fields                                                                             | updated deal without an unrequested stage/probability change                               |
+| `DELETE /api/deals/{id}`         | none                                                                                    | `204`; blocked by none, with linked activity count in its preview                          |
+| `GET /api/activities`            | optional `contact_id`, `deal_id`                                                        | matching activities newest first                                                           |
+| `POST /api/activities`           | type, description, happened_at, optional follow-up date/done, optional contact/deal IDs | created activity                                                                           |
+| `PUT /api/activities/{id}`       | activity fields and optional contact/deal IDs                                           | updated activity                                                                           |
+| `DELETE /api/activities/{id}`    | none                                                                                    | `204`                                                                                      |
+| `GET /api/pipeline`              | none                                                                                    | six fixed stages, cards, card counts, column totals, board totals                          |
+| `POST /api/deals/{id}/move`      | `{ "stage": "...", "position": 0 }`                                                     | moved deal, pipeline board, and resulting stage-change entry                               |
+| `GET /api/dashboard`             | none                                                                                    | headline metrics, 12 monthly revenue rows, funnel, recent activity, and pending follow-ups |
 
 Create/update validation returns `422` with a field-keyed `detail` array. Missing resources return `404`. Invalid stage, status, probability outside `0..100`, and unknown sort direction return `422`. No route accepts `Lost` or `Won` probability changes that replace a manual probability.
 

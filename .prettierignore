@@ -1,0 +1,7 @@
+node_modules
+frontend/node_modules
+frontend/dist
+.venv
+package-lock.json
+docs/STANDARDS.md
+docs/TECH_STACK.md

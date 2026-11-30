@@ -1,18 +1,37 @@
 {
   "name": "accountable",
   "private": true,
-  "workspaces": ["frontend"],
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
   "devDependencies": {
-    "@playwright/test": "^1.52.0"
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.52.0",
+    "@vitest/coverage-v8": "^2.1.9",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.74.0"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm --workspace frontend run build",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:coverage": "npm run test:backend && npm run test:frontend",
     "dev:backend": "uv run --project . --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
     "seed": "uv run --project . --directory backend python -m app.seed",
-    "test:backend": "uv run --project . pytest",
-    "test:frontend": "npm --workspace frontend test -- --run",
-    "test:e2e": "playwright test"
+    "test:backend": "uv run --project . pytest --cov=app --cov-report=term-missing --cov-fail-under=80",
+    "test:frontend": "npm --workspace frontend test -- --run --coverage",
+    "test:e2e": "playwright test",
+    "format": "prettier --write \"{AGENTS.md,docs/**/*.md,frontend/**/*.{js,jsx,ts,tsx,json,css},e2e/**/*.{ts,tsx},eslint.config.js,package.json,frontend/package.json,playwright.config.ts}\" && uv run --project . ruff format backend",
+    "check": "npm run check:format && npm run check:lint && npm run check:types && npm run check:gitleaks && npm run test:coverage && npm run test:e2e",
+    "check:quick": "npm run check:format && npm run check:lint && npm run check:types && npm run check:gitleaks && npm run test:coverage",
+    "check:format": "prettier --check \"{AGENTS.md,docs/**/*.md,frontend/**/*.{js,jsx,ts,tsx,json,css},e2e/**/*.{ts,tsx},eslint.config.js,package.json,frontend/package.json,playwright.config.ts}\" && uv run --project . ruff format --check backend",
+    "check:lint": "eslint \"frontend/**/*.{js,jsx,ts,tsx}\" && uv run --project . ruff check backend",
+    "check:types": "tsc -p frontend/tsconfig.json --noEmit && uv run --project . ty check backend",
+    "check:gitleaks": "node scripts/gitleaks.mjs"
   }
 }

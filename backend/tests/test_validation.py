@@ -2,7 +2,13 @@ import pytest
 from pydantic import ValidationError
 
 from app.rules import probability_for
-from app.schemas import ActivityCreate, ContactCreate, DealCreate, OrganizationCreate, StageMove
+from app.schemas import (
+    ActivityCreate,
+    ContactCreate,
+    DealCreate,
+    OrganizationCreate,
+    StageMove,
+)
 
 
 def test_organization_and_contact_validation_strips_names_and_checks_email():
@@ -12,7 +18,7 @@ def test_organization_and_contact_validation_strips_names_and_checks_email():
     with pytest.raises(ValidationError):
         ContactCreate(name="Morgan", status="Lead", email="not-an-email")
     with pytest.raises(ValidationError):
-        ContactCreate(name="Morgan", status="Prospect")
+        ContactCreate.model_validate({"name": "Morgan", "status": "Prospect"})
 
 
 def test_deal_validation_limits_stage_value_probability_and_position():
@@ -29,14 +35,22 @@ def test_deal_validation_limits_stage_value_probability_and_position():
     with pytest.raises(ValidationError):
         DealCreate(name="Platform", organization_id="org-1", stage="New", value_usd=-1)
     with pytest.raises(ValidationError):
-        DealCreate(name="Platform", organization_id="org-1", stage="New", value_usd=100, probability=101)
+        DealCreate(
+            name="Platform",
+            organization_id="org-1",
+            stage="New",
+            value_usd=100,
+            probability=101,
+        )
     with pytest.raises(ValidationError):
         StageMove(stage="Won", position=-1)
 
 
 def test_activity_requires_a_valid_related_record_and_timestamp():
     with pytest.raises(ValidationError):
-        ActivityCreate(type="Call", description="Call", happened_at="2026-11-24T10:00:00")
+        ActivityCreate(
+            type="Call", description="Call", happened_at="2026-11-24T10:00:00"
+        )
     valid = ActivityCreate(
         type="Call",
         description="  Reviewed next steps  ",
@@ -45,11 +59,13 @@ def test_activity_requires_a_valid_related_record_and_timestamp():
     )
     assert valid.description == "Reviewed next steps"
     with pytest.raises(ValidationError):
-        ActivityCreate(
-            type="Visit",
-            description="Review",
-            happened_at="2026-11-24T10:00:00",
-            deal_id="deal-1",
+        ActivityCreate.model_validate(
+            {
+                "type": "Visit",
+                "description": "Review",
+                "happened_at": "2026-11-24T10:00:00",
+                "deal_id": "deal-1",
+            }
         )
 
 

@@ -16,3 +16,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Testing
 
 Run `npm test` before completing a change. It runs the backend pytest suite, frontend Vitest suite, and Playwright end-to-end tests in sequence, and exits nonzero if any suite fails. End-to-end tests start their own app processes; do not rely on an already-running development server.
+
+Run `npm run check` before completing a change. It runs formatting, linting, complexity, type, secret, coverage, unit, and end-to-end checks. `npm run check:quick` runs the same checks without Playwright, and `npm run format` fixes supported formatting.

@@ -19,16 +19,28 @@ def test_seed_populates_every_stage_status_and_follow_up_state(engine, fixed_tod
         assert connection.scalar(select(func.count()).select_from(deals)) >= 18
         assert connection.scalar(select(func.count()).select_from(activities)) >= 10
         assert connection.scalar(select(func.count()).select_from(stage_changes)) >= 6
-        assert connection.scalar(select(func.count()).select_from(activity_contacts)) >= 10
+        assert (
+            connection.scalar(select(func.count()).select_from(activity_contacts)) >= 10
+        )
         assert connection.scalar(select(func.count()).select_from(activity_deals)) >= 10
 
-        assert set(connection.scalars(select(contacts.c.status))) == {"Lead", "Qualified", "Customer"}
+        assert set(connection.scalars(select(contacts.c.status))) == {
+            "Lead",
+            "Qualified",
+            "Customer",
+        }
         assert set(connection.scalars(select(deals.c.stage))) == {
-            "New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"
+            "New",
+            "Qualified",
+            "Proposal",
+            "Negotiation",
+            "Won",
+            "Lost",
         }
         followups = connection.execute(
-            select(activities.c.follow_up_date, activities.c.done)
-            .where(activities.c.follow_up_date.is_not(None))
+            select(activities.c.follow_up_date, activities.c.done).where(
+                activities.c.follow_up_date.is_not(None)
+            )
         ).all()
         assert any(day < fixed_today and not done for day, done in followups)
         assert any(day == fixed_today and not done for day, done in followups)
@@ -58,30 +70,46 @@ def test_reset_replaces_changes_and_initialization_does_not_reseed(engine, fixed
     initialize_database(engine, seed_today=fixed_today)
     with engine.connect() as connection:
         assert connection.scalar(select(func.count()).select_from(organizations)) == 7
-        assert connection.scalar(
-            select(func.count()).select_from(organizations).where(organizations.c.id == "extra-org")
-        ) == 1
-        assert connection.scalar(
-            select(organizations.c.name).where(organizations.c.id == "org-1")
-        ) == "Locally changed"
+        assert (
+            connection.scalar(
+                select(func.count())
+                .select_from(organizations)
+                .where(organizations.c.id == "extra-org")
+            )
+            == 1
+        )
+        assert (
+            connection.scalar(
+                select(organizations.c.name).where(organizations.c.id == "org-1")
+            )
+            == "Locally changed"
+        )
 
     reset_database(engine, seed_today=fixed_today)
     with engine.connect() as connection:
         assert connection.scalar(select(func.count()).select_from(organizations)) == 6
-        assert connection.scalar(
-            select(func.count()).select_from(organizations).where(organizations.c.id == "extra-org")
-        ) == 0
+        assert (
+            connection.scalar(
+                select(func.count())
+                .select_from(organizations)
+                .where(organizations.c.id == "extra-org")
+            )
+            == 0
+        )
         assert connection.scalar(select(func.count()).select_from(deals)) == 18
 
 
 def test_seed_dates_cover_recent_closed_months_and_late_deals(engine, fixed_today):
     with engine.connect() as connection:
         close_dates = connection.scalars(
-            select(deals.c.actual_close_date).where(deals.c.actual_close_date.is_not(None))
+            select(deals.c.actual_close_date).where(
+                deals.c.actual_close_date.is_not(None)
+            )
         ).all()
         expected_dates = connection.scalars(
-            select(deals.c.expected_close_date)
-            .where(deals.c.stage.in_(("New", "Qualified", "Proposal", "Negotiation")))
+            select(deals.c.expected_close_date).where(
+                deals.c.stage.in_(("New", "Qualified", "Proposal", "Negotiation"))
+            )
         ).all()
     assert len({(day.year, day.month) for day in close_dates}) >= 4
     assert sum(day < fixed_today for day in expected_dates) >= 3

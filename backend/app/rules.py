@@ -25,7 +25,11 @@ def probability_for(stage: str, supplied_probability: int | None) -> tuple[int, 
 
 
 def is_late(stage: str, expected_close_date: date | None, today: date) -> bool:
-    return stage in OPEN_STAGES and expected_close_date is not None and expected_close_date < today
+    return (
+        stage in OPEN_STAGES
+        and expected_close_date is not None
+        and expected_close_date < today
+    )
 
 
 def expected_revenue(value_usd: Decimal | int | float, probability: int) -> Decimal:

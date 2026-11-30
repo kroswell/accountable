@@ -14,7 +14,6 @@ from sqlalchemy import (
     String,
     Table,
     Text,
-    UniqueConstraint,
     create_engine,
     event,
 )
@@ -45,11 +44,15 @@ contacts = Table(
     Column("email", String(320)),
     Column("phone", String(80)),
     Column("job_title", String(150)),
-    Column("organization_id", String, ForeignKey("organizations.id", ondelete="RESTRICT")),
+    Column(
+        "organization_id", String, ForeignKey("organizations.id", ondelete="RESTRICT")
+    ),
     Column("status", String(20), nullable=False),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
-    CheckConstraint("status IN ('Lead', 'Qualified', 'Customer')", name="ck_contacts_status"),
+    CheckConstraint(
+        "status IN ('Lead', 'Qualified', 'Customer')", name="ck_contacts_status"
+    ),
 )
 
 deals = Table(
@@ -57,7 +60,12 @@ deals = Table(
     metadata,
     Column("id", String, primary_key=True),
     Column("name", String(200), nullable=False),
-    Column("organization_id", String, ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False),
+    Column(
+        "organization_id",
+        String,
+        ForeignKey("organizations.id", ondelete="RESTRICT"),
+        nullable=False,
+    ),
     Column("main_contact_id", String, ForeignKey("contacts.id", ondelete="SET NULL")),
     Column("stage", String(20), nullable=False),
     Column("value_usd", Numeric(12, 2), nullable=False),
@@ -74,7 +82,10 @@ deals = Table(
     ),
     CheckConstraint("value_usd >= 0", name="ck_deals_value_nonnegative"),
     CheckConstraint("probability BETWEEN 0 AND 100", name="ck_deals_probability"),
-    CheckConstraint("probability_source IN ('derived', 'manual')", name="ck_deals_probability_source"),
+    CheckConstraint(
+        "probability_source IN ('derived', 'manual')",
+        name="ck_deals_probability_source",
+    ),
     CheckConstraint("position >= 0", name="ck_deals_position"),
     Index("ix_deals_stage_position", "stage", "position"),
 )
@@ -96,22 +107,41 @@ activities = Table(
 activity_contacts = Table(
     "activity_contacts",
     metadata,
-    Column("activity_id", String, ForeignKey("activities.id", ondelete="CASCADE"), primary_key=True),
-    Column("contact_id", String, ForeignKey("contacts.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "activity_id",
+        String,
+        ForeignKey("activities.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "contact_id",
+        String,
+        ForeignKey("contacts.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
 )
 
 activity_deals = Table(
     "activity_deals",
     metadata,
-    Column("activity_id", String, ForeignKey("activities.id", ondelete="CASCADE"), primary_key=True),
-    Column("deal_id", String, ForeignKey("deals.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "activity_id",
+        String,
+        ForeignKey("activities.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "deal_id", String, ForeignKey("deals.id", ondelete="CASCADE"), primary_key=True
+    ),
 )
 
 stage_changes = Table(
     "stage_changes",
     metadata,
     Column("id", String, primary_key=True),
-    Column("deal_id", String, ForeignKey("deals.id", ondelete="CASCADE"), nullable=False),
+    Column(
+        "deal_id", String, ForeignKey("deals.id", ondelete="CASCADE"), nullable=False
+    ),
     Column("from_stage", String(20), nullable=False),
     Column("to_stage", String(20), nullable=False),
     Column("happened_at", DateTime, nullable=False),

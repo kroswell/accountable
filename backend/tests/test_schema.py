@@ -25,12 +25,14 @@ def test_invalid_relationship_is_rejected_by_sqlite(engine, fixed_today):
     with pytest.raises(IntegrityError):
         with engine.begin() as connection:
             connection.execute(
-                activity_contacts.insert().values(activity_id="missing", contact_id="missing")
+                activity_contacts.insert().values(
+                    activity_id="missing", contact_id="missing"
+                )
             )
 
 
 def test_existing_database_initialization_preserves_records(engine):
     with engine.connect() as connection:
-        assert connection.scalar(select(organizations.c.name).where(organizations.c.id == "org-1")) == (
-            "Northstar Analytics"
-        )
+        assert connection.scalar(
+            select(organizations.c.name).where(organizations.c.id == "org-1")
+        ) == ("Northstar Analytics")

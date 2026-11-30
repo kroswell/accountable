@@ -128,14 +128,14 @@ The fixed stages are New, Qualified, Proposal, Negotiation, Won, and Lost.
 
 The usual probability for each stage is:
 
-| Stage | Default probability |
-|---|---:|
-| New | 10% |
-| Qualified | 25% |
-| Proposal | 50% |
-| Negotiation | 75% |
-| Won | 100% |
-| Lost | 0% |
+| Stage       | Default probability |
+| ----------- | ------------------: |
+| New         |                 10% |
+| Qualified   |                 25% |
+| Proposal    |                 50% |
+| Negotiation |                 75% |
+| Won         |                100% |
+| Lost        |                  0% |
 
 If a probability is omitted when creating a deal, the stage default is used. A supplied probability is manual and remains unchanged until a stage change. A stage change replaces a stage-derived probability with the target stage default and preserves a manual probability. Ordinary deal edits do not change probability source or value.
 
