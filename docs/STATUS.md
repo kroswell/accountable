@@ -12,6 +12,8 @@ Run `npm install` once, then `npm run dev` starts the API and Vite frontend toge
 
 Opening the API root at `http://127.0.0.1:8000` redirects to the frontend at `http://127.0.0.1:5173` (or the configured web port).
 
+Documentation is organized with `docs/spec.md` as the product baseline and current-change documents in `docs/changes/<branch name>/`.
+
 ## Review findings
 
 The branch review identified and fixed these blocking issues:
