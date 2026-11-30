@@ -14,7 +14,7 @@ Accountable is a private, local sales CRM for one salesperson. It presents every
 - The app runs locally, works offline after setup, and persists data in SQLite.
 - Accountable starts with realistic sample data.
 - US dollars are the only currency.
-- There are no user accounts, audit attribution, dark mode, mobile layout, integrations, tags, custom fields, configurable pipeline stages, import/export, or reports beyond the dashboard.
+- There are no user accounts, audit attribution, mobile layout, integrations, tags, custom fields, configurable pipeline stages, import/export, or reports beyond the dashboard.
 
 ### Future direction
 
@@ -22,10 +22,11 @@ Accountable is a CRM that may grow into a broader Business OS. Sign-in, shared d
 
 ## Brand and layout
 
-The app is light mode and designed for laptop and desktop screens, with a minimum supported width of 1024 px.
+The app has a light mode, which is the default, and a dark mode. Both are designed for laptop and desktop screens, with a minimum supported width of 1024 px.
 
-- Base surface: `#F0F4F5`; panels: white.
-- Ink: Midnight `#073B4C`.
+- Light mode base surface: `#F0F4F5`; panels: white.
+- Dark mode base surface: `#04232E`; panels: black.
+- Ink on light backgrounds: Midnight `#073B4C`. Ink on dark backgrounds: Sea Mist `#CDD8DB`.
 - Actions and positive values: Sea Green `#06D6A0`.
 - Secondary emphasis: Marigold `#FFC145`.
 - Risk and overdue state: Raspberry `#EF476F`.
@@ -34,7 +35,19 @@ The app is light mode and designed for laptop and desktop screens, with a minimu
 - Panels are rounded and separated by surface contrast and spacing rather than decorative borders or gradients.
 - Status and risk meaning must not rely on color alone.
 
-The primary navigation is a compact horizontal top bar for Dashboard, Organizations, Contacts, Deals, and Pipeline. The Dashboard uses the mockup 2 “Sales cockpit” composition: a wide Midnight open-expected-revenue panel, a 2x2 metric grid, a 12-month won-revenue chart, a pipeline funnel, recent activity, and follow-up tasks.
+The primary navigation is a compact horizontal top bar for Dashboard, Organizations, Contacts, Deals, and Pipeline. The top bar also holds the theme toggle, on every page. The Dashboard uses the mockup 2 “Sales cockpit” composition: a wide Midnight open-expected-revenue panel, a 2x2 metric grid, a 12-month won-revenue chart, a pipeline funnel, recent activity, and follow-up tasks.
+
+### Theme
+
+Light mode is the default. A theme toggle in the top bar switches between light and dark mode on every page and in every section.
+
+- The toggle switches the whole app, including charts, dialogs, and messages.
+- The choice is kept in the browser's local storage. It is remembered after a reload and on later visits, per browser. It is not saved in the database or sent to the API.
+- Light mode looks the same as it did before dark mode was added.
+- All colors are theme tokens defined in one place. Components do not set their own color overrides.
+- In dark mode, Sea Green and Marigold are lightened for headings and body copy. In light mode, they are darkened for the same use.
+- Text meets WCAG AA in both modes: at least 4.5:1 for body text, and at least 3:1 for large text and UI components.
+- Status and risk still use text as well as color.
 
 ## Global behavior
 
@@ -252,6 +265,7 @@ Playwright end-to-end tests start the app against an isolated database and cover
 - Follow-up completion and persistence.
 - Refresh and application restart persistence.
 - Seed reset.
+- Theme toggle in light and dark mode, and the choice kept after a reload.
 - Desktop layouts and absence of browser console or local API errors.
 
 The product is complete for the current scope when a non-technical user can start it with `npm run dev`, complete the main CRM workflows in a real browser, refresh and restart without losing changes, reset to sample data, and verify every exercised page without console or API errors.
