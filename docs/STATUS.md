@@ -18,6 +18,8 @@ Documentation is organized with `docs/spec.md` as the product baseline and curre
 
 The repository validation harness is available through `npm run check`, with `npm run check:quick` for the unit-only gate and `npm run format` for formatting fixes.
 
+Project subagents include `reviewer` for read-only branch reviews and `ui-check` for browser-based brand and UI checks of the running app.
+
 ## Review findings
 
 The branch review identified and fixed these blocking issues:
