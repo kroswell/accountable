@@ -31,3 +31,5 @@ The branch review identified and fixed these blocking issues:
 ## Ideas for later
 
 - Add native drag-and-drop interactions to the pipeline board.
+- Let the administrator configure the color of each category on a dedicated admin screen.
+- Let the administrator add or remove categories on the same admin screen.
