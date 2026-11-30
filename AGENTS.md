@@ -5,6 +5,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 ## Where to find things
 
 - Read `docs/spec.md` first. It describes the whole product as it stands today.
+- Read `docs/STANDARDS.md` for repository development and testing standards.
 - Each change has a folder at `docs/changes/<branch name>/`, containing `intent.md` and `plan.md`.
 - Read only the current change's folder under `docs/changes/`. Do not read other change folders.
 - `docs/TECH_STACK.md`: the stack
