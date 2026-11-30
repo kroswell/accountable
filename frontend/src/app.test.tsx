@@ -1,7 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "./App";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { PipelinePage } from "./features/pipeline/PipelinePage";
 import {
@@ -156,12 +163,59 @@ function renderWithProviders(element: React.ReactElement, route = "/") {
   );
 }
 
+function installMemoryLocalStorage() {
+  const values = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
+    clear: () => values.clear(),
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
 afterEach(() => {
   cleanup();
+});
+
+describe("application shell theme toggle", () => {
+  beforeEach(() => {
+    installMemoryLocalStorage();
+    delete document.documentElement.dataset.theme;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("puts the toggle in the top bar and switches the page theme", async () => {
+    renderWithProviders(<App />, "/");
+    const topBar = within(screen.getByRole("banner"));
+    fireEvent.click(
+      await topBar.findByRole("button", { name: "Switch to dark mode" }),
+    );
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(window.localStorage.getItem("accountable-theme")).toBe("dark");
+    expect(
+      topBar.getByRole("button", { name: "Switch to light mode" }),
+    ).toBeTruthy();
+  });
+
+  it("starts in dark mode when dark was saved earlier", async () => {
+    window.localStorage.setItem("accountable-theme", "dark");
+    renderWithProviders(<App />, "/");
+    expect(
+      await screen.findByRole("button", { name: "Switch to light mode" }),
+    ).toBeTruthy();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
 });
 
 describe("application feature views", () => {

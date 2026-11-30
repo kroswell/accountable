@@ -6,6 +6,8 @@ The dashboard follows mockup 2's Sales cockpit, including local brand fonts, met
 
 The dashboard has been checked against mockup 2 in Chrome at 1440×1000 and 1024×768; no browser console errors were found.
 
+Dark mode is in place. A toggle in the top bar switches between light (the default) and dark, and the choice is kept in browser local storage. All colors come from `frontend/src/styles/tokens.css`, with light and dark values. A small script in `index.html` applies the saved choice before first paint. Dark text and UI pairs meet WCAG AA in `frontend/src/theme/contrast.test.ts`; light-mode text in a few places (muted and faint text, the checkbox border) was already below AA and is kept as-is, as the intent requires. End-to-end coverage is in `e2e/theme.spec.ts`, and screenshots are in `docs/changes/dark-mode/`.
+
 To run locally from the repository root, use `npm run dev`. Run checks with `npm test` and build the frontend with `npm run build`.
 
 Run `npm install` once, then `npm run dev` starts the API and Vite frontend together. `npm run seed` resets the runtime database. `npm test` runs backend pytest, frontend Vitest, and the Chrome smoke test using an isolated E2E database.

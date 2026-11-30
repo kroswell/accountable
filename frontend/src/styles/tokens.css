@@ -1,0 +1,139 @@
+:root {
+  color-scheme: light;
+
+  --color-page: #f0f4f5;
+  --color-surface: #fff;
+  --color-surface-muted: #e8eff0;
+  --color-surface-subtle: #edf4f5;
+  --color-surface-column: #e6ecee;
+  --color-surface-error: #fce1e8;
+  --color-hero: #073b4c;
+  --color-hero-ring: #06d6a01f;
+  --color-overlay: #04232e88;
+  --color-shadow-card: #073b4c0a;
+  --color-shadow-modal: #04232e44;
+
+  --color-text: #073b4c;
+  --color-text-secondary: #526c75;
+  --color-text-muted: #687d84;
+  --color-text-faint: #829297;
+  --color-text-inverse: #fff;
+  --color-text-on-accent: #073b4c;
+  --color-text-hero-muted: #cdd8db;
+  --color-text-hero-soft: #dde7e9;
+  --color-text-accent: #158366;
+  --color-text-link: #087857;
+  --color-text-error: #82243b;
+  --color-text-danger: #b62848;
+  --color-text-danger-strong: #c83758;
+  --color-text-danger-small: #b82e52;
+  --color-text-success: #087f67;
+
+  --color-accent: #06d6a0;
+  --color-accent-hover: #00c995;
+  --color-info: #118ab2;
+  --color-warm: #f78c6b;
+  --color-danger: #ef476f;
+  --color-won: #087f67;
+  --color-mint: #e1f7f0;
+  --color-focus: #118ab2;
+
+  --color-badge-green-tint: #d9f6eb;
+  --color-badge-yellow-tint: #fff3d5;
+  --color-badge-yellow-text: #755400;
+  --color-badge-orange-tint: #fde8e0;
+  --color-badge-orange-text: #a64f32;
+  --color-badge-blue-tint: #dceff5;
+  --color-badge-blue-text: #0b6482;
+
+  --color-stage-new-tint: #dff7ef;
+  --color-stage-qualified-tint: #fff2c9;
+  --color-stage-proposal-tint: #ffe2da;
+  --color-stage-negotiation-tint: #d9eef5;
+  --color-stage-lost-tint: #dde5e7;
+  --color-stage-new: #06d6a0;
+  --color-stage-qualified: #ffc145;
+  --color-stage-proposal: #f78c6b;
+  --color-stage-negotiation: #118ab2;
+  --color-stage-won: #06a77d;
+  --color-stage-lost: #ef476f;
+
+  --color-divider: #edf1f2;
+  --color-divider-soft: #eef2f3;
+  --color-divider-strong: #d7e1e3;
+  --color-timeline-line: #d9e5e7;
+  --color-border-strong: #afc0c4;
+  --color-chart-grid: #eef2f3;
+  --color-chart-tick: #687d84;
+  --color-chart-line: #087f67;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-page: #02141a;
+  --color-surface: #04232e;
+  --color-surface-muted: #0a3442;
+  --color-surface-subtle: #072b37;
+  --color-surface-column: #072b37;
+  --color-surface-error: #4a1a2a;
+  --color-hero: #073b4c;
+  --color-hero-ring: #06d6a01f;
+  --color-overlay: #000000b3;
+  --color-shadow-card: #00000066;
+  --color-shadow-modal: #00000099;
+
+  --color-text: #e6f0f2;
+  --color-text-secondary: #b9cbd0;
+  --color-text-muted: #9fb5bb;
+  --color-text-faint: #8ea4aa;
+  --color-text-inverse: #fff;
+  --color-text-on-accent: #04232e;
+  --color-text-hero-muted: #b9cbd0;
+  --color-text-hero-soft: #d0dee2;
+  --color-text-accent: #6ee7c1;
+  --color-text-link: #6ee7c1;
+  --color-text-error: #ffd6df;
+  --color-text-danger: #ff8fa6;
+  --color-text-danger-strong: #ff7a98;
+  --color-text-danger-small: #ff8fa6;
+  --color-text-success: #6ee7c1;
+
+  --color-accent: #06d6a0;
+  --color-accent-hover: #00c995;
+  --color-info: #3fb8e0;
+  --color-warm: #f78c6b;
+  --color-danger: #ef476f;
+  --color-won: #087f67;
+  --color-mint: #0c4a3d;
+  --color-focus: #3fb8e0;
+
+  --color-badge-green-tint: #0d4f40;
+  --color-badge-yellow-tint: #4a3d10;
+  --color-badge-yellow-text: #ffd976;
+  --color-badge-orange-tint: #55291e;
+  --color-badge-orange-text: #ffb59c;
+  --color-badge-blue-tint: #103f4f;
+  --color-badge-blue-text: #8fd8f0;
+
+  --color-stage-new-tint: #0c4a3d;
+  --color-stage-qualified-tint: #4a3d10;
+  --color-stage-proposal-tint: #55291e;
+  --color-stage-negotiation-tint: #103f4f;
+  --color-stage-lost-tint: #2c3b40;
+  --color-stage-new: #06d6a0;
+  --color-stage-qualified: #ffc145;
+  --color-stage-proposal: #f78c6b;
+  --color-stage-negotiation: #118ab2;
+  --color-stage-won: #06a77d;
+  --color-stage-lost: #ef476f;
+
+  --color-divider: #15333b;
+  --color-divider-soft: #112b33;
+  --color-divider-strong: #24474f;
+  --color-timeline-line: #2a4c55;
+  --color-border-strong: #5b7a82;
+  --color-chart-grid: #15333b;
+  --color-chart-tick: #9fb5bb;
+  --color-chart-line: #14b08c;
+}

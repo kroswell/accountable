@@ -11,12 +11,12 @@ import {
 import { DealCreateDialog, ErrorPanel } from "../shared/RecordPages";
 
 const colors: Record<Stage, string> = {
-  New: "#06D6A0",
-  Qualified: "#FFC145",
-  Proposal: "#F78C6B",
-  Negotiation: "#118AB2",
-  Won: "#06A77D",
-  Lost: "#EF476F",
+  New: "var(--color-stage-new)",
+  Qualified: "var(--color-stage-qualified)",
+  Proposal: "var(--color-stage-proposal)",
+  Negotiation: "var(--color-stage-negotiation)",
+  Won: "var(--color-stage-won)",
+  Lost: "var(--color-stage-lost)",
 };
 
 export function PipelinePage() {

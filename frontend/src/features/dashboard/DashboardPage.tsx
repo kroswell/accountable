@@ -30,12 +30,12 @@ import {
 import { ErrorPanel } from "../shared/RecordPages";
 
 const stageColors: Record<Stage, string> = {
-  New: "#DFF7EF",
-  Qualified: "#FFF2C9",
-  Proposal: "#FFE2DA",
-  Negotiation: "#D9EEF5",
-  Won: "#087F67",
-  Lost: "#DDE5E7",
+  New: "var(--color-stage-new-tint)",
+  Qualified: "var(--color-stage-qualified-tint)",
+  Proposal: "var(--color-stage-proposal-tint)",
+  Negotiation: "var(--color-stage-negotiation-tint)",
+  Won: "var(--color-won)",
+  Lost: "var(--color-stage-lost-tint)",
 };
 
 export function DashboardPage() {
@@ -153,28 +153,31 @@ function RevenuePanel({
               data={monthly}
               margin={{ left: 6, right: 12, top: 16, bottom: 4 }}
             >
-              <CartesianGrid stroke="#EEF2F3" vertical={false} />
+              <CartesianGrid
+                stroke="var(--color-chart-grid)"
+                vertical={false}
+              />
               <XAxis
                 dataKey="month"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#687D84", fontSize: 10 }}
+                tick={{ fill: "var(--color-chart-tick)", fontSize: 10 }}
                 interval={0}
               />
               <YAxis
                 tickFormatter={compactCurrency}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#687D84", fontSize: 11 }}
+                tick={{ fill: "var(--color-chart-tick)", fontSize: 11 }}
                 width={65}
               />
               <Tooltip formatter={(value: number) => currency(value)} />
               <Line
                 type="monotone"
                 dataKey="revenue"
-                stroke="#087F67"
+                stroke="var(--color-chart-line)"
                 strokeWidth={3}
-                dot={{ fill: "#06D6A0", r: 4 }}
+                dot={{ fill: "var(--color-accent)", r: 4 }}
                 activeDot={{ r: 5 }}
               />
             </LineChart>
@@ -391,7 +394,7 @@ function DashboardPipeline({
             className="pipeline-column"
             key={column.stage}
             style={{
-              borderTop: `4px solid ${column.stage === "Lost" ? "#AFC0C4" : column.stage === "Won" ? "#087F67" : stageColors[column.stage]}`,
+              borderTop: `4px solid ${column.stage === "Lost" ? "var(--color-border-strong)" : column.stage === "Won" ? "var(--color-won)" : stageColors[column.stage]}`,
             }}
           >
             <header className="dashboard-column-head">

@@ -1,3 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="icon" type="image/svg+xml" href="/favicon.svg" /><title>Accountable</title></head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Accountable</title>
+    <script>
+      // Runs before first paint so dark-mode users never see a light flash.
+      // Must match parseStoredTheme in src/theme/theme.ts.
+      (function () {
+        var theme = "light";
+        try {
+          if (window.localStorage.getItem("accountable-theme") === "dark") {
+            theme = "dark";
+          }
+        } catch (error) {
+          console.warn(
+            "Saved theme could not be read; using light mode.",
+            error,
+          );
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
