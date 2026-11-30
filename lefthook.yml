@@ -1,0 +1,21 @@
+pre-commit:
+  commands:
+    format-js:
+      priority: 1
+      glob: "*.{js,jsx,ts,tsx,json,css,md}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    format-py:
+      priority: 1
+      glob: "*.py"
+      run: uv run --project . ruff format {staged_files}
+      stage_fixed: true
+    lint:
+      priority: 2
+      run: npm run check:lint
+    types:
+      priority: 2
+      run: npm run check:types
+    gitleaks:
+      priority: 2
+      run: npm run check:gitleaks
