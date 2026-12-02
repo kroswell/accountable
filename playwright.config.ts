@@ -18,6 +18,7 @@ export default defineConfig({
     url: "http://127.0.0.1:5173",
     env: {
       ACCOUNTABLE_DB_PATH: path.resolve("test-results", "accountable-e2e.db"),
+      ACCOUNTABLE_TEST_AUTH: "1",
     },
     reuseExistingServer: false,
     timeout: 120000,

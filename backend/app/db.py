@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from alembic import command
+from alembic.config import Config
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -19,7 +21,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Engine
 
-from .config import database_path
+from .config import database_path, database_url
 
 
 metadata = MetaData()
@@ -32,6 +34,8 @@ organizations = Table(
     Column("website", String(500)),
     Column("industry", String(100)),
     Column("notes", Text),
+    Column("added_by", String(320), nullable=False),
+    Column("updated_by", String(320), nullable=False),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
 )
@@ -48,6 +52,8 @@ contacts = Table(
         "organization_id", String, ForeignKey("organizations.id", ondelete="RESTRICT")
     ),
     Column("status", String(20), nullable=False),
+    Column("added_by", String(320), nullable=False),
+    Column("updated_by", String(320), nullable=False),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
     CheckConstraint(
@@ -74,6 +80,8 @@ deals = Table(
     Column("expected_close_date", Date),
     Column("actual_close_date", Date),
     Column("position", Integer, nullable=False),
+    Column("added_by", String(320), nullable=False),
+    Column("updated_by", String(320), nullable=False),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
     CheckConstraint(
@@ -99,6 +107,8 @@ activities = Table(
     Column("happened_at", DateTime, nullable=False),
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False, default=False),
+    Column("added_by", String(320), nullable=False),
+    Column("updated_by", String(320), nullable=False),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
     CheckConstraint("type IN ('Note', 'Call', 'Email')", name="ck_activities_type"),
@@ -157,6 +167,11 @@ stage_changes = Table(
 
 
 def create_database_engine(path: str | Path | None = None) -> Engine:
+    if path is None:
+        configured_url = database_url()
+        if configured_url is not None:
+            return create_engine(configured_url, future=True, pool_pre_ping=True)
+
     database = Path(path) if path is not None else database_path()
     database = database.expanduser().resolve()
     database.parent.mkdir(parents=True, exist_ok=True)
@@ -169,3 +184,12 @@ def create_database_engine(path: str | Path | None = None) -> Engine:
         cursor.close()
 
     return engine
+
+
+def run_migrations(engine: Engine) -> None:
+    alembic_ini = Path(__file__).resolve().parents[2] / "alembic.ini"
+    config = Config(str(alembic_ini))
+    config.attributes["skip_logging_config"] = True
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")

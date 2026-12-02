@@ -7,12 +7,19 @@
     <title>Accountable</title>
     <script>
       // Runs before first paint so dark-mode users never see a light flash.
-      // Must match parseStoredTheme in src/theme/theme.ts.
+      // Must match parseStoredTheme and resolveTheme in src/theme/theme.ts.
       (function () {
         var theme = "light";
         try {
-          if (window.localStorage.getItem("accountable-theme") === "dark") {
+          var stored = window.localStorage.getItem("accountable-theme");
+          if (stored === "dark") {
             theme = "dark";
+          } else if (stored !== "light") {
+            theme =
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
           }
         } catch (error) {
           console.warn(

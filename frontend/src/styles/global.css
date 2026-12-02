@@ -1102,3 +1102,218 @@ tbody tr:not(:last-child) {
     grid-template-columns: repeat(6, 194px);
   }
 }
+
+.signin-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--color-page);
+}
+.signin-card {
+  width: min(420px, 100%);
+  background: var(--color-surface);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 18px 48px var(--color-shadow-card);
+}
+.signin-brand {
+  font:
+    28px "Instrument Serif",
+    Georgia,
+    serif;
+  margin-bottom: 12px;
+}
+.signin-card h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.signin-subtitle {
+  margin: 0 0 22px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.signin-form {
+  display: grid;
+  gap: 14px;
+}
+.signin-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+.signin-form input {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-page);
+  font-size: 14px;
+  font-weight: 400;
+}
+.signin-submit {
+  margin-top: 6px;
+  width: 100%;
+}
+.error-banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-surface-error);
+  color: var(--color-text-error);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.global-search {
+  position: relative;
+  margin-left: auto;
+  width: 240px;
+}
+.global-search-field {
+  display: block;
+}
+.global-search-field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-page);
+  font-size: 13px;
+}
+.global-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 300px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 18px 48px var(--color-shadow-modal);
+  z-index: 30;
+}
+.global-search-group + .global-search-group {
+  margin-top: 8px;
+}
+.global-search-group-label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.global-search-option {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+}
+.global-search-option:hover,
+.global-search-option.active {
+  background: var(--color-mint);
+}
+.global-search-name {
+  font-weight: 600;
+}
+.global-search-subtitle {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.global-search-empty {
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.user-menu {
+  position: relative;
+}
+.user-menu-trigger {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-hero);
+  color: var(--color-text-inverse);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.user-menu-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  background: var(--color-surface);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 18px 48px var(--color-shadow-modal);
+  z-index: 30;
+}
+.user-menu-identity {
+  padding: 8px 10px 10px;
+}
+.user-menu-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+.user-menu-email {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  word-break: break-word;
+}
+.user-menu-section-label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.user-menu-themes {
+  display: grid;
+  gap: 2px;
+}
+.user-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.user-menu-item:hover,
+.user-menu-item.active {
+  background: var(--color-mint);
+}
+.user-menu-divider {
+  height: 1px;
+  background: var(--color-divider);
+  margin: 6px 4px;
+}
+.user-menu-signout {
+  color: var(--color-text-danger);
+}

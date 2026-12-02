@@ -256,6 +256,7 @@ export function RecordListPage({ kind }: { kind: Kind }) {
                   </th>
                 ))}
                 <th>Details</th>
+                <th>Added by</th>
                 <th>
                   <span className="sr-only">Actions</span>
                 </th>
@@ -274,7 +275,7 @@ export function RecordListPage({ kind }: { kind: Kind }) {
                 <tr>
                   <td
                     className="empty-cell"
-                    colSpan={title.sortFields.length + 2}
+                    colSpan={title.sortFields.length + 3}
                   >
                     No records found. Add one to get started.
                   </td>
@@ -284,7 +285,7 @@ export function RecordListPage({ kind }: { kind: Kind }) {
                 <tr>
                   <td
                     className="empty-cell"
-                    colSpan={title.sortFields.length + 2}
+                    colSpan={title.sortFields.length + 3}
                   >
                     Loading records…
                   </td>
@@ -362,6 +363,7 @@ function RecordTableRow({
         <td key={index}>{field}</td>
       ))}
       <td>{details}</td>
+      <td>{row.added_by}</td>
       <td className="row-actions">
         <button
           className="text-button"
@@ -614,6 +616,11 @@ function OrganizationDetailSections({ item }: { item: DetailData }) {
         <h2>Organization details</h2>
         <p>{organization.website || "No website"}</p>
         <p className="muted">{organization.notes || "No notes yet."}</p>
+        <p className="muted">
+          Added by <strong>{organization.added_by}</strong>
+          <br />
+          Last changed by <strong>{organization.updated_by}</strong>
+        </p>
       </article>
       <article className="panel">
         <h2>Contacts</h2>
@@ -651,6 +658,11 @@ function ContactDetailSections({ item }: { item: DetailData }) {
         <p>
           Status: <span className="badge">{contact.status}</span>
         </p>
+        <p className="muted">
+          Added by <strong>{contact.added_by}</strong>
+          <br />
+          Last changed by <strong>{contact.updated_by}</strong>
+        </p>
         {contact.organization_id && (
           <Link to={`/organizations/${contact.organization_id}`}>
             View organization
@@ -684,6 +696,11 @@ function DealDetailSections({ item }: { item: DetailData }) {
         </p>
         <p>
           Expected close <strong>{formatDate(deal.expected_close_date)}</strong>
+        </p>
+        <p className="muted">
+          Added by <strong>{deal.added_by}</strong>
+          <br />
+          Last changed by <strong>{deal.updated_by}</strong>
         </p>
         {deal.main_contact_id && (
           <Link to={`/contacts/${deal.main_contact_id}`}>
@@ -947,6 +964,9 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
                   }).format(new Date(item.happened_at))}
                   {!("kind" in item) && item.follow_up_date
                     ? ` · Follow-up ${formatDate(item.follow_up_date)}`
+                    : ""}
+                  {!stageChange
+                    ? ` · Added by ${(item as Activity).added_by}`
                     : ""}
                 </p>
                 {!stageChange && (

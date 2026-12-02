@@ -1,12 +1,15 @@
-from functools import partial
 from datetime import date
 from decimal import Decimal
-from typing import TypedDict
+from functools import partial
+from typing import Annotated, TypedDict
 from uuid import uuid4
-from fastapi import APIRouter, HTTPException
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.engine import Engine
+
 from . import clock
+from .auth import AuthenticatedUser, require_current_user
 from .db import (
     activities,
     activity_contacts,
@@ -202,11 +205,17 @@ def list_organizations(
         ]
 
 
-def create_organization(engine: Engine, payload: OrganizationCreate):
+def create_organization(
+    engine: Engine,
+    payload: OrganizationCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     now = clock.now()
     item = {
         "id": _id("org"),
         **payload.model_dump(),
+        "added_by": current_user.display_name,
+        "updated_by": current_user.display_name,
         "created_at": now,
         "updated_at": now,
     }
@@ -249,7 +258,12 @@ def get_organization(engine: Engine, record_id: str):
         return item
 
 
-def update_organization(engine: Engine, record_id: str, payload: OrganizationCreate):
+def update_organization(
+    engine: Engine,
+    record_id: str,
+    payload: OrganizationCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     with engine.begin() as connection:
         if not connection.scalar(
             select(func.count())
@@ -260,7 +274,11 @@ def update_organization(engine: Engine, record_id: str, payload: OrganizationCre
         connection.execute(
             update(organizations)
             .where(organizations.c.id == record_id)
-            .values(**payload.model_dump(), updated_at=clock.now())
+            .values(
+                **payload.model_dump(),
+                updated_by=current_user.display_name,
+                updated_at=clock.now(),
+            )
         )
         return org_payload(
             connection,
@@ -333,12 +351,18 @@ def list_contacts(
         ]
 
 
-def create_contact(engine: Engine, payload: ContactCreate):
+def create_contact(
+    engine: Engine,
+    payload: ContactCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     now = clock.now()
     item = {
         "id": _id("contact"),
         **payload.model_dump(),
         "email": str(payload.email) if payload.email else None,
+        "added_by": current_user.display_name,
+        "updated_by": current_user.display_name,
         "created_at": now,
         "updated_at": now,
     }
@@ -380,7 +404,12 @@ def get_contact(engine: Engine, record_id: str):
         return item
 
 
-def update_contact(engine: Engine, record_id: str, payload: ContactCreate):
+def update_contact(
+    engine: Engine,
+    record_id: str,
+    payload: ContactCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     with engine.begin() as connection:
         if not connection.scalar(
             select(func.count()).select_from(contacts).where(contacts.c.id == record_id)
@@ -388,6 +417,7 @@ def update_contact(engine: Engine, record_id: str, payload: ContactCreate):
             raise HTTPException(404, "Contact not found")
         values = payload.model_dump()
         values["email"] = str(payload.email) if payload.email else None
+        values["updated_by"] = current_user.display_name
         values["updated_at"] = clock.now()
         connection.execute(
             update(contacts).where(contacts.c.id == record_id).values(**values)
@@ -455,7 +485,11 @@ def list_deals(
         ]
 
 
-def create_deal(engine: Engine, payload: DealCreate):
+def create_deal(
+    engine: Engine,
+    payload: DealCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     now = clock.now()
     probability, source = probability_for(payload.stage, payload.probability)
     item = {
@@ -465,6 +499,8 @@ def create_deal(engine: Engine, payload: DealCreate):
         "probability": probability,
         "probability_source": source,
         "position": 0,
+        "added_by": current_user.display_name,
+        "updated_by": current_user.display_name,
         "created_at": now,
         "updated_at": now,
     }
@@ -503,7 +539,12 @@ def get_deal(engine: Engine, record_id: str):
         return item
 
 
-def update_deal(engine: Engine, record_id: str, payload: DealCreate):
+def update_deal(
+    engine: Engine,
+    record_id: str,
+    payload: DealCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     with engine.begin() as connection:
         old = (
             connection.execute(select(deals).where(deals.c.id == record_id))
@@ -514,6 +555,7 @@ def update_deal(engine: Engine, record_id: str, payload: DealCreate):
             raise HTTPException(404, "Deal not found")
         values = payload.model_dump(exclude={"probability"})
         values["value_usd"] = Decimal(str(payload.value_usd))
+        values["updated_by"] = current_user.display_name
         values["updated_at"] = clock.now()
         stage_changed = old["stage"] != payload.stage
         if payload.probability is not None:
@@ -574,11 +616,17 @@ def list_activities(
         ]
 
 
-def create_activity(engine: Engine, payload: ActivityCreate):
+def create_activity(
+    engine: Engine,
+    payload: ActivityCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     now = clock.now()
     item = {
         "id": _id("activity"),
         **payload.model_dump(exclude={"contact_id", "deal_id"}),
+        "added_by": current_user.display_name,
+        "updated_by": current_user.display_name,
         "created_at": now,
         "updated_at": now,
     }
@@ -620,7 +668,12 @@ def create_activity(engine: Engine, payload: ActivityCreate):
         )
 
 
-def update_activity(engine: Engine, record_id: str, payload: ActivityCreate):
+def update_activity(
+    engine: Engine,
+    record_id: str,
+    payload: ActivityCreate,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     with engine.begin() as connection:
         if not connection.scalar(
             select(func.count())
@@ -649,6 +702,7 @@ def update_activity(engine: Engine, record_id: str, payload: ActivityCreate):
             .where(activities.c.id == record_id)
             .values(
                 **payload.model_dump(exclude={"contact_id", "deal_id"}),
+                updated_by=current_user.display_name,
                 updated_at=clock.now(),
             )
         )
@@ -730,7 +784,12 @@ def pipeline(engine: Engine):
         }
 
 
-def move_deal(engine: Engine, record_id: str, payload: StageMove):
+def move_deal(
+    engine: Engine,
+    record_id: str,
+    payload: StageMove,
+    current_user: Annotated[AuthenticatedUser, Depends(require_current_user)],
+):
     with engine.begin() as connection:
         old = (
             connection.execute(select(deals).where(deals.c.id == record_id))
@@ -771,6 +830,7 @@ def move_deal(engine: Engine, record_id: str, payload: StageMove):
                 stage=payload.stage,
                 position=insert_at,
                 probability=probability,
+                updated_by=current_user.display_name,
                 updated_at=clock.now(),
             )
         )
@@ -887,8 +947,72 @@ def dashboard(engine: Engine):
         }
 
 
+def search_records(engine: Engine, q: str = ""):
+    term = q.strip()
+    if not term:
+        return {"organizations": [], "contacts": [], "deals": []}
+    pattern = f"%{term}%"
+    with engine.connect() as connection:
+        org_rows = connection.execute(
+            select(organizations.c.id, organizations.c.name, organizations.c.industry)
+            .where(organizations.c.name.ilike(pattern))
+            .order_by(organizations.c.name.asc())
+            .limit(8)
+        ).mappings()
+        contact_rows = connection.execute(
+            select(
+                contacts.c.id,
+                contacts.c.name,
+                contacts.c.email,
+                organizations.c.name.label("organization_name"),
+            )
+            .join(
+                organizations,
+                contacts.c.organization_id == organizations.c.id,
+                isouter=True,
+            )
+            .where(contacts.c.name.ilike(pattern))
+            .order_by(contacts.c.name.asc())
+            .limit(8)
+        ).mappings()
+        deal_rows = connection.execute(
+            select(
+                deals.c.id,
+                deals.c.name,
+                deals.c.stage,
+                organizations.c.name.label("organization_name"),
+            )
+            .join(organizations, deals.c.organization_id == organizations.c.id)
+            .where(deals.c.name.ilike(pattern))
+            .order_by(deals.c.name.asc())
+            .limit(8)
+        ).mappings()
+        return {
+            "organizations": [
+                {"id": r["id"], "name": r["name"], "subtitle": r["industry"]}
+                for r in org_rows
+            ],
+            "contacts": [
+                {
+                    "id": r["id"],
+                    "name": r["name"],
+                    "subtitle": r["organization_name"] or r["email"],
+                }
+                for r in contact_rows
+            ],
+            "deals": [
+                {
+                    "id": r["id"],
+                    "name": r["name"],
+                    "subtitle": r["organization_name"] or r["stage"],
+                }
+                for r in deal_rows
+            ],
+        }
+
+
 def router_for(engine: Engine) -> APIRouter:
-    router = APIRouter(prefix="/api")
+    router = APIRouter(prefix="/api", dependencies=[Depends(require_current_user)])
     router.add_api_route(
         "/organizations", partial(list_organizations, engine), methods=["GET"]
     )
@@ -967,4 +1091,5 @@ def router_for(engine: Engine) -> APIRouter:
         "/deals/{record_id}/move", partial(move_deal, engine), methods=["POST"]
     )
     router.add_api_route("/dashboard", partial(dashboard, engine), methods=["GET"])
+    router.add_api_route("/search", partial(search_records, engine), methods=["GET"])
     return router

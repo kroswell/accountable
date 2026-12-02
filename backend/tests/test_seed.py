@@ -62,6 +62,8 @@ def test_reset_replaces_changes_and_initialization_does_not_reseed(engine, fixed
                 website=None,
                 industry=None,
                 notes=None,
+                added_by="Tester",
+                updated_by="Tester",
                 created_at=fixed_today,
                 updated_at=fixed_today,
             )
@@ -97,6 +99,19 @@ def test_reset_replaces_changes_and_initialization_does_not_reseed(engine, fixed
             == 0
         )
         assert connection.scalar(select(func.count()).select_from(deals)) == 18
+
+
+def test_seed_populates_sample_data_attribution(engine):
+    with engine.connect() as connection:
+        assert set(connection.scalars(select(organizations.c.added_by))) == {
+            "Sample data"
+        }
+        assert set(connection.scalars(select(organizations.c.updated_by))) == {
+            "Sample data"
+        }
+        assert set(connection.scalars(select(contacts.c.added_by))) == {"Sample data"}
+        assert set(connection.scalars(select(deals.c.added_by))) == {"Sample data"}
+        assert set(connection.scalars(select(activities.c.added_by))) == {"Sample data"}
 
 
 def test_seed_dates_cover_recent_closed_months_and_late_deals(engine, fixed_today):

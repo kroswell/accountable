@@ -1,12 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as supabaseAuth from "../auth/supabase";
 import {
   createActivity,
   deleteRecord,
   moveDeal,
   request,
   saveRecord,
+  searchRecords,
   updateActivity,
 } from "./client";
+
+beforeEach(() => {
+  vi.spyOn(supabaseAuth, "getAccessToken").mockResolvedValue("token-123");
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -99,7 +105,41 @@ describe("API client", () => {
       "/api/deals/deal-1/move",
       expect.objectContaining({
         method: "POST",
+        headers: expect.objectContaining({
+          Authorization: "Bearer token-123",
+        }),
         body: JSON.stringify({ stage: "Negotiation", position: 2 }),
+      }),
+    );
+  });
+
+  it("clears the session on HTTP 401 and calls /api/search", async () => {
+    const clearSpy = vi
+      .spyOn(supabaseAuth, "clearSession")
+      .mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+      }),
+    );
+    await expect(request("/deals")).rejects.toThrow("session has ended");
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+
+    const searchFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ organizations: [], contacts: [], deals: [] }),
+    });
+    vi.stubGlobal("fetch", searchFetch);
+    await searchRecords("north");
+    expect(searchFetch).toHaveBeenCalledWith(
+      "/api/search?q=north",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer token-123",
+        }),
       }),
     );
   });

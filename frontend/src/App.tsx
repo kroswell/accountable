@@ -1,5 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { SignInPage } from "./auth/SignInPage";
+import {
+  type AuthUser,
+  initializeAuth,
+  signOut,
+  subscribeAuth,
+} from "./auth/supabase";
+import { GlobalSearch } from "./components/ui/GlobalSearch";
+import { UserMenu } from "./components/ui/UserMenu";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { PipelinePage } from "./features/pipeline/PipelinePage";
 import {
@@ -7,7 +17,6 @@ import {
   RecordDetailPage,
   RecordListPage,
 } from "./features/shared/RecordPages";
-import { ThemeToggle } from "./components/ui/ThemeToggle";
 import { useTheme } from "./theme/useTheme";
 
 const nav = [
@@ -19,8 +28,50 @@ const nav = [
 ];
 
 export function App() {
+  const queryClient = useQueryClient();
   const [addingDeal, setAddingDeal] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = subscribeAuth((nextUser) => {
+      if (!active) return;
+      setUser(nextUser);
+      if (!nextUser) {
+        queryClient.clear();
+      }
+    });
+    initializeAuth()
+      .then((initialUser) => {
+        if (!active) return;
+        setUser(initialUser);
+        setIsAuthReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUser(null);
+        setIsAuthReady(true);
+      });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [queryClient]);
+
+  if (!isAuthReady) {
+    return (
+      <main className="signin-shell">
+        <p className="muted">Loading...</p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <SignInPage />;
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -39,13 +90,21 @@ export function App() {
             </NavLink>
           ))}
         </nav>
-        <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        <GlobalSearch />
         <button
           className="primary-button top-create"
           onClick={() => setAddingDeal(true)}
         >
           + New deal
         </button>
+        <UserMenu
+          user={user}
+          theme={theme}
+          onSelectTheme={setTheme}
+          onSignOut={() => {
+            void signOut();
+          }}
+        />
       </header>
       <Routes>
         <Route path="/" element={<DashboardPage />} />

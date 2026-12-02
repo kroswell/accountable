@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { nextTheme, parseStoredTheme, themeToggleLabel } from "./theme";
+import { parseStoredTheme, resolveTheme } from "./theme";
 
 describe("parseStoredTheme", () => {
-  it("resolves a stored dark choice to dark", () => {
+  it("resolves stored light and dark choices", () => {
+    expect(parseStoredTheme("light")).toBe("light");
     expect(parseStoredTheme("dark")).toBe("dark");
   });
 
@@ -11,28 +12,21 @@ describe("parseStoredTheme", () => {
     ["undefined", undefined],
     ["empty", ""],
     ["unknown", "sepia"],
-    ["light", "light"],
+    ["system", "system"],
     ["wrong case", "DARK"],
-  ])("resolves a %s stored value to light", (_label, storedValue) => {
-    expect(parseStoredTheme(storedValue)).toBe("light");
+  ])("resolves a %s stored value to system", (_label, storedValue) => {
+    expect(parseStoredTheme(storedValue)).toBe("system");
   });
 });
 
-describe("nextTheme", () => {
-  it("flips light to dark and dark back to light", () => {
-    expect(nextTheme("light")).toBe("dark");
-    expect(nextTheme("dark")).toBe("light");
+describe("resolveTheme", () => {
+  it("honors explicit light and dark preferences", () => {
+    expect(resolveTheme("light", true)).toBe("light");
+    expect(resolveTheme("dark", false)).toBe("dark");
   });
 
-  it("returns to the starting mode after two toggles", () => {
-    expect(nextTheme(nextTheme("light"))).toBe("light");
-    expect(nextTheme(nextTheme("dark"))).toBe("dark");
-  });
-});
-
-describe("themeToggleLabel", () => {
-  it("names the mode the toggle switches to", () => {
-    expect(themeToggleLabel("light")).toBe("Switch to dark mode");
-    expect(themeToggleLabel("dark")).toBe("Switch to light mode");
+  it("follows system preference when set to system", () => {
+    expect(resolveTheme("system", false)).toBe("light");
+    expect(resolveTheme("system", true)).toBe("dark");
   });
 });

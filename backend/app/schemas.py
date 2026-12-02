@@ -59,3 +59,15 @@ class ActivityCreate(RequestModel):
 class StageMove(RequestModel):
     stage: DealStage
     position: int = Field(ge=0)
+
+
+class SearchMatch(BaseModel):
+    id: str
+    name: str
+    subtitle: str | None = None
+
+
+class SearchResponse(BaseModel):
+    organizations: list[SearchMatch]
+    contacts: list[SearchMatch]
+    deals: list[SearchMatch]

@@ -21,6 +21,8 @@ const deal = (overrides: Partial<Deal>): Deal => ({
   expected_close_date: null,
   actual_close_date: "2026-03-15",
   late: false,
+  added_by: "Sample data",
+  updated_by: "Sample data",
   ...overrides,
 });
 

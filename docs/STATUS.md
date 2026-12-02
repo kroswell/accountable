@@ -6,7 +6,7 @@ The dashboard follows mockup 2's Sales cockpit, including local brand fonts, met
 
 The dashboard has been checked against mockup 2 in Chrome at 1440×1000 and 1024×768; no browser console errors were found.
 
-Dark mode is in place. A toggle in the top bar switches between light (the default) and dark, and the choice is kept in browser local storage. All colors come from `frontend/src/styles/tokens.css`, with light and dark values. A small script in `index.html` applies the saved choice before first paint. Dark text and UI pairs meet WCAG AA in `frontend/src/theme/contrast.test.ts`; light-mode text in a few places (muted and faint text, the checkbox border) was already below AA and is kept as-is, as the intent requires. End-to-end coverage is in `e2e/theme.spec.ts`, and screenshots are in `docs/changes/dark-mode/`.
+Sign-in, team attribution, global search, and the user menu are in place. Every route is gated behind Supabase Auth email/password sign-in (with an offline test-auth mode for automated E2E tests). The backend verifies JWTs via JWKS, stamps `added_by` and `updated_by` on organizations, contacts, deals, and activities, and supports both Supabase Postgres (`DATABASE_URL`) and isolated SQLite (`ACCOUNTABLE_DB_PATH`) with Alembic migrations running on startup. A top-bar search box queries `/api/search` case-insensitively and opens record detail pages. The user initials menu in the top bar holds `Light`, `Dark`, and `System` theme options and `Sign out`. `render.yaml` defines the single-service Render deployment where FastAPI serves `frontend/dist` and the API.
 
 To run locally from the repository root, use `npm run dev`. Run checks with `npm test` and build the frontend with `npm run build`.
 

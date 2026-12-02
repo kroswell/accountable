@@ -13,8 +13,8 @@ from .db import (
     contacts,
     create_database_engine,
     deals,
-    metadata,
     organizations,
+    run_migrations,
     stage_changes,
 )
 
@@ -354,6 +354,7 @@ def _at_local_time(day: date, hour: int = 10) -> datetime:
 
 def _seed_rows(connection, seed_today: date) -> None:
     now = _at_local_time(seed_today, 9)
+    sample_actor = "Sample data"
 
     connection.execute(
         organizations.insert(),
@@ -364,6 +365,8 @@ def _seed_rows(connection, seed_today: date) -> None:
                 "website": website,
                 "industry": industry,
                 "notes": None,
+                "added_by": sample_actor,
+                "updated_by": sample_actor,
                 "created_at": now,
                 "updated_at": now,
             }
@@ -381,6 +384,8 @@ def _seed_rows(connection, seed_today: date) -> None:
                 "job_title": title,
                 "organization_id": organization_id,
                 "status": status,
+                "added_by": sample_actor,
+                "updated_by": sample_actor,
                 "created_at": now,
                 "updated_at": now,
             }
@@ -433,6 +438,8 @@ def _seed_rows(connection, seed_today: date) -> None:
                 "expected_close_date": expected_close,
                 "actual_close_date": actual_close,
                 "position": position,
+                "added_by": sample_actor,
+                "updated_by": sample_actor,
                 "created_at": now,
                 "updated_at": now,
             }
@@ -579,6 +586,8 @@ def _seed_rows(connection, seed_today: date) -> None:
                     else None
                 ),
                 "done": done,
+                "added_by": sample_actor,
+                "updated_by": sample_actor,
                 "created_at": now,
                 "updated_at": now,
             }
@@ -593,13 +602,13 @@ def _seed_rows(connection, seed_today: date) -> None:
 
 
 def seed_database(engine: Engine, seed_today: date | None = None) -> None:
-    metadata.create_all(engine)
+    run_migrations(engine)
     with engine.begin() as connection:
         _seed_rows(connection, seed_today or clock.today())
 
 
 def initialize_database(engine: Engine, seed_today: date | None = None) -> None:
-    metadata.create_all(engine)
+    run_migrations(engine)
     with engine.begin() as connection:
         organization_count = connection.scalar(
             select(func.count()).select_from(organizations)
@@ -609,7 +618,7 @@ def initialize_database(engine: Engine, seed_today: date | None = None) -> None:
 
 
 def reset_database(engine: Engine, seed_today: date | None = None) -> None:
-    metadata.create_all(engine)
+    run_migrations(engine)
     with engine.begin() as connection:
         for table in (
             stage_changes,

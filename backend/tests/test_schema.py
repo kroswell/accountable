@@ -8,6 +8,7 @@ from app.db import activity_contacts, organizations
 def test_schema_has_core_tables_and_foreign_key_enforcement(engine):
     table_names = set(inspect(engine).get_table_names())
     assert {
+        "alembic_version",
         "organizations",
         "contacts",
         "deals",
@@ -16,6 +17,10 @@ def test_schema_has_core_tables_and_foreign_key_enforcement(engine):
         "activity_deals",
         "stage_changes",
     } <= table_names
+
+    for table in ("organizations", "contacts", "deals", "activities"):
+        column_names = {col["name"] for col in inspect(engine).get_columns(table)}
+        assert {"added_by", "updated_by"} <= column_names
 
     with engine.connect() as connection:
         assert connection.exec_driver_sql("PRAGMA foreign_keys").scalar_one() == 1

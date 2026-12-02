@@ -19,6 +19,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "start": "npm run build && node --env-file-if-exists=.env -e \"import { spawnSync } from 'node:child_process'; const r = spawnSync('uv', ['run', '--project', '.', 'uvicorn', 'backend.app.main:app', '--host', '127.0.0.1', '--port', '8000'], { stdio: 'inherit' }); process.exit(r.status ?? 0);\"",
     "build": "npm --workspace frontend run build",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
     "test:coverage": "npm run test:backend && npm run test:frontend",

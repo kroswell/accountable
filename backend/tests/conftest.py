@@ -22,6 +22,16 @@ def engine(tmp_path, fixed_today):
 
 
 @pytest.fixture
-def client(engine):
+def unauthenticated_client(engine):
     with TestClient(create_app(engine)) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def client(engine, monkeypatch):
+    monkeypatch.setenv("ACCOUNTABLE_TEST_AUTH", "1")
+    with TestClient(
+        create_app(engine),
+        headers={"Authorization": "Bearer test-user:alex@accountable.test|Alex Rivera"},
+    ) as test_client:
         yield test_client

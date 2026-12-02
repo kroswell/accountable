@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
-import { nextTheme, parseStoredTheme, Theme, THEME_STORAGE_KEY } from "./theme";
+import {
+  parseStoredTheme,
+  resolveTheme,
+  type ResolvedTheme,
+  type Theme,
+  THEME_STORAGE_KEY,
+} from "./theme";
 
 function readStoredTheme(): Theme {
   try {
     return parseStoredTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
   } catch (error) {
-    console.warn("Saved theme could not be read; using light mode.", error);
-    return "light";
+    console.warn("Saved theme could not be read; using system mode.", error);
+    return "system";
   }
 }
 
@@ -21,18 +27,43 @@ function saveTheme(theme: Theme): void {
   }
 }
 
-export function useTheme(): { theme: Theme; toggleTheme: () => void } {
-  const [theme, setTheme] = useState<Theme>(readStoredTheme);
+function systemPrefersDark(): boolean {
+  if (typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+export function useTheme(): {
+  theme: Theme;
+  resolvedTheme: ResolvedTheme;
+  setTheme: (next: Theme) => void;
+} {
+  const [theme, setThemeState] = useState<Theme>(readStoredTheme);
+  const [prefersDark, setPrefersDark] = useState<boolean>(systemPrefersDark);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    if (typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = (event: MediaQueryListEvent) => {
+      setPrefersDark(event.matches);
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
-  function toggleTheme() {
-    const next = nextTheme(theme);
-    setTheme(next);
+  const resolvedTheme = resolveTheme(theme, prefersDark);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolvedTheme;
+  }, [resolvedTheme]);
+
+  function setTheme(next: Theme) {
+    setThemeState(next);
     saveTheme(next);
   }
 
-  return { theme, toggleTheme };
+  return { theme, resolvedTheme, setTheme };
 }

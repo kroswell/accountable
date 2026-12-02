@@ -103,19 +103,62 @@ const mocks = vi.hoisted(() => {
   };
 });
 
+const authMocks = vi.hoisted(() => ({
+  user: {
+    email: "alex@accountable.test",
+    fullName: "Alex Rivera",
+    displayName: "Alex Rivera",
+    initials: "AR",
+    accessToken: "test-user:alex@accountable.test|Alex Rivera",
+  } as {
+    email: string;
+    fullName: string | null;
+    displayName: string;
+    initials: string;
+    accessToken: string;
+  } | null,
+  listener: null as ((user: unknown) => void) | null,
+  signOut: vi.fn(),
+  signInWithPassword: vi.fn(),
+}));
+
+vi.mock("./auth/supabase", () => ({
+  initializeAuth: vi.fn().mockImplementation(async () => authMocks.user),
+  subscribeAuth: vi.fn().mockImplementation((cb: (user: unknown) => void) => {
+    authMocks.listener = cb;
+    return () => {
+      authMocks.listener = null;
+    };
+  }),
+  signOut: authMocks.signOut,
+  signInWithPassword: authMocks.signInWithPassword,
+  clearSession: vi.fn(),
+  getAccessToken: vi
+    .fn()
+    .mockImplementation(async () => authMocks.user?.accessToken ?? null),
+}));
+
 vi.mock("./api/client", () => ({
   getDashboard: vi.fn().mockResolvedValue(mocks.dashboard),
   getPipeline: vi.fn().mockResolvedValue(mocks.pipeline),
   getDeals: vi.fn().mockResolvedValue([mocks.deal]),
-  getOrganizations: vi
-    .fn()
-    .mockResolvedValue([{ id: "org-1", name: "Acme", industry: "Technology" }]),
+  getOrganizations: vi.fn().mockResolvedValue([
+    {
+      id: "org-1",
+      name: "Acme",
+      industry: "Technology",
+      added_by: "Sample data",
+      updated_by: "Sample data",
+    },
+  ]),
   getContacts: vi.fn().mockResolvedValue([
     {
       id: "contact-1",
       name: "Morgan",
       status: "Customer",
       organization_name: "Acme",
+      added_by: "Sample data",
+      updated_by: "Sample data",
     },
   ]),
   getRecord: vi.fn().mockImplementation((_kind: string, id: string) =>
@@ -125,6 +168,8 @@ vi.mock("./api/client", () => ({
       industry: "Technology",
       website: "https://acme.example",
       notes: "Sample organization",
+      added_by: "Sample data",
+      updated_by: "Alex Rivera",
       contacts: [],
       deals: [mocks.deal],
       timeline: [],
@@ -136,6 +181,9 @@ vi.mock("./api/client", () => ({
   updateActivity: vi.fn().mockResolvedValue({}),
   createActivity: vi.fn().mockResolvedValue({}),
   deleteActivity: vi.fn().mockResolvedValue(undefined),
+  searchRecords: vi
+    .fn()
+    .mockResolvedValue({ organizations: [], contacts: [], deals: [] }),
 }));
 
 function renderWithProviders(element: React.ReactElement, route = "/") {
@@ -185,34 +233,48 @@ afterEach(() => {
   cleanup();
 });
 
-describe("application shell theme toggle", () => {
+describe("application shell and user menu", () => {
   beforeEach(() => {
     installMemoryLocalStorage();
     delete document.documentElement.dataset.theme;
+    authMocks.user = {
+      email: "alex@accountable.test",
+      fullName: "Alex Rivera",
+      displayName: "Alex Rivera",
+      initials: "AR",
+      accessToken: "test-user:alex@accountable.test|Alex Rivera",
+    };
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("puts the toggle in the top bar and switches the page theme", async () => {
+  it("renders SignInPage when signed out", async () => {
+    authMocks.user = null;
     renderWithProviders(<App />, "/");
-    const topBar = within(screen.getByRole("banner"));
-    fireEvent.click(
-      await topBar.findByRole("button", { name: "Switch to dark mode" }),
-    );
+    expect(
+      await screen.findByRole("heading", { name: "Sign in" }),
+    ).toBeTruthy();
+  });
+
+  it("puts search and user menu in the top bar and switches theme", async () => {
+    renderWithProviders(<App />, "/");
+    const topBar = within(await screen.findByRole("banner"));
+    expect(topBar.getByRole("combobox")).toBeTruthy();
+    const trigger = topBar.getByRole("button", { name: /User menu/i });
+    expect(trigger.textContent).toBe("AR");
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Dark" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(window.localStorage.getItem("accountable-theme")).toBe("dark");
-    expect(
-      topBar.getByRole("button", { name: "Switch to light mode" }),
-    ).toBeTruthy();
   });
 
   it("starts in dark mode when dark was saved earlier", async () => {
     window.localStorage.setItem("accountable-theme", "dark");
     renderWithProviders(<App />, "/");
     expect(
-      await screen.findByRole("button", { name: "Switch to light mode" }),
+      await screen.findByRole("button", { name: /User menu/i }),
     ).toBeTruthy();
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
