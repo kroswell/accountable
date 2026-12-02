@@ -13,13 +13,14 @@ The app has a light mode, which is the default, and a dark mode. Both are design
 - Panels are rounded and separated by surface contrast and spacing rather than decorative borders or gradients.
 - Status and risk meaning must not rely on color alone.
 
-The primary navigation is a compact horizontal top bar for Dashboard, Organizations, Contacts, Deals, and Pipeline. The top bar also holds the theme toggle, on every page. The Dashboard uses the mockup 2 “Sales cockpit” composition: a wide Midnight open-expected-revenue panel, a 2x2 metric grid, a 12-month won-revenue chart, a pipeline funnel, recent activity, and follow-up tasks.
+The primary navigation is a compact horizontal top bar for Dashboard, Organizations, Contacts, Deals, and Pipeline. The top bar also holds the global search box and the user initials menu on every signed-in page. The Dashboard uses the mockup 2 “Sales cockpit” composition: a wide Midnight open-expected-revenue panel, a 2x2 metric grid, a 12-month won-revenue chart, a pipeline funnel, recent activity, and follow-up tasks.
 
 ## Theme
 
-Light mode is the default. A theme toggle in the top bar switches between light and dark mode on every page and in every section.
+Light mode is the default. The user menu in the top bar offers `Light`, `Dark`, and `System` theme options on every page.
 
-- The toggle switches the whole app, including charts, dialogs, and messages.
+- `System` follows the device's `prefers-color-scheme` setting and updates when the device setting changes.
+- The selection switches the whole app, including charts, dialogs, and messages.
 - The choice is kept in the browser's local storage. It is remembered after a reload and on later visits, per browser. It is not saved in the database or sent to the API.
 - Light mode looks the same as it did before dark mode was added.
 - All colors are theme tokens defined in one place. Components do not set their own color overrides.
