@@ -16,7 +16,7 @@
 
 FastAPI provides the JSON API; React uses a typed HTTP client for the frontend. Postgres on Supabase is the production data store, while tests use isolated SQLite databases. SQLAlchemy Core is used for database access, and no raw SQL is used.
 
-Configuration lives in `.env` (`DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`).
+Configuration lives in `.env` (`DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`). When both database settings are present, `ACCOUNTABLE_DB_PATH` takes precedence over `DATABASE_URL`, keeping test databases isolated.
 
 The backend resources are organizations, contacts, deals, activities, pipeline state, dashboard summaries, timelines, and global search.
 
@@ -30,6 +30,7 @@ The backend resources are organizations, contacts, deals, activities, pipeline s
 - Blocked deletion or invalid relationship updates return HTTP 409.
 - Unexpected server failures return HTTP 500.
 - Database migrations run when the web service starts.
+- Migration paths resolve from `alembic.ini`, independent of the working directory.
 - The database is seeded with sample data only when it is new; existing databases are never reseeded automatically.
 - Tests use isolated databases and never change runtime data or contact Supabase.
 

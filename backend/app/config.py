@@ -6,10 +6,17 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_DATABASE_PATH = ROOT_DIR / "data" / "accountable.db"
 
 
-def database_path() -> Path:
+def configured_database_path() -> Path | None:
     configured_path = os.environ.get("ACCOUNTABLE_DB_PATH")
     if configured_path:
         return Path(configured_path).expanduser().resolve()
+    return None
+
+
+def database_path() -> Path:
+    configured_path = configured_database_path()
+    if configured_path is not None:
+        return configured_path
     return DEFAULT_DATABASE_PATH
 
 

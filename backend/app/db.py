@@ -21,7 +21,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Engine
 
-from .config import database_path, database_url
+from .config import configured_database_path, database_path, database_url
 
 
 metadata = MetaData()
@@ -168,11 +168,15 @@ stage_changes = Table(
 
 def create_database_engine(path: str | Path | None = None) -> Engine:
     if path is None:
-        configured_url = database_url()
-        if configured_url is not None:
-            return create_engine(configured_url, future=True, pool_pre_ping=True)
+        database = configured_database_path()
+        if database is None:
+            configured_url = database_url()
+            if configured_url is not None:
+                return create_engine(configured_url, future=True, pool_pre_ping=True)
+            database = database_path()
+    else:
+        database = Path(path)
 
-    database = Path(path) if path is not None else database_path()
     database = database.expanduser().resolve()
     database.parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(f"sqlite:///{database}", future=True)
