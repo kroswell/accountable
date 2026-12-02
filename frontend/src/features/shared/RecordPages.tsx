@@ -33,7 +33,6 @@ const config: Record<
     sortFields: [
       ["name", "Name"],
       ["industry", "Industry"],
-      ["created_at", "Added"],
     ],
   },
   contacts: {
@@ -188,6 +187,8 @@ export function RecordListPage({ kind }: { kind: Kind }) {
   );
   const rows = useRecords(kind, query, filter, sort, direction);
   const title = config[kind];
+  const detailHeaders =
+    kind === "organizations" ? ["Contacts", "Deals"] : ["Details"];
   return (
     <section className="page">
       <div className="title-row">
@@ -255,7 +256,9 @@ export function RecordListPage({ kind }: { kind: Kind }) {
                     </button>
                   </th>
                 ))}
-                <th>Details</th>
+                {detailHeaders.map((header) => (
+                  <th key={header}>{header}</th>
+                ))}
                 <th>Added by</th>
                 <th>
                   <span className="sr-only">Actions</span>
@@ -275,7 +278,7 @@ export function RecordListPage({ kind }: { kind: Kind }) {
                 <tr>
                   <td
                     className="empty-cell"
-                    colSpan={title.sortFields.length + 3}
+                    colSpan={title.sortFields.length + detailHeaders.length + 2}
                   >
                     No records found. Add one to get started.
                   </td>
@@ -285,7 +288,7 @@ export function RecordListPage({ kind }: { kind: Kind }) {
                 <tr>
                   <td
                     className="empty-cell"
-                    colSpan={title.sortFields.length + 3}
+                    colSpan={title.sortFields.length + detailHeaders.length + 2}
                   >
                     Loading records…
                   </td>
@@ -346,11 +349,11 @@ function RecordTableRow({
     ],
   };
   const details =
-    kind === "organizations"
-      ? `${organization.contact_count} contacts · ${organization.deal_count} deals`
-      : kind === "contacts"
-        ? contact.organization_name || "No organization"
-        : deal.organization_name;
+    kind === "contacts"
+      ? contact.organization_name || "No organization"
+      : kind === "deals"
+        ? deal.organization_name
+        : null;
   const columns =
     kind === "organizations"
       ? fields.organizations
@@ -362,7 +365,14 @@ function RecordTableRow({
       {columns.map((field, index) => (
         <td key={index}>{field}</td>
       ))}
-      <td>{details}</td>
+      {kind === "organizations" ? (
+        <>
+          <td>{organization.contact_count}</td>
+          <td>{organization.deal_count}</td>
+        </>
+      ) : (
+        <td>{details}</td>
+      )}
       <td>{row.added_by}</td>
       <td className="row-actions">
         <button
@@ -995,7 +1005,6 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
           );
         })}
       </ol>
-      ;
     </>
   );
 }
